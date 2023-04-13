@@ -18,7 +18,7 @@ Also, the provided scripts are crude but good enough. Python's not really my thi
 * Linux host with root priviledges
 * [Python 3](https://www.python.org/downloads/)
 * [System2 extension for sourcemod](https://github.com/dordnung/System2)
-
+* [sm-json](https://github.com/clugg/sm-json)
 
 ***
 
@@ -121,7 +121,7 @@ Python server should be run on reboot, while the clear script should run every m
 ```
 
 ### iptables.py
-Python server that receives the sourcemod plugin ips and ads the iptables rules. You don't need to touch your already existing iptables rules since the `-I` flag will put these rules first.
+Python server that receives the sourcemod plugin ips and adds the iptables rules. You don't need to touch your already existing iptables rules since the `-I` flag will put these rules first.
 
 ```python
 #!/usr/bin/env python3
