@@ -145,7 +145,7 @@ class IPTablesHandler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.wfile.write(bytes("Not Authorized", "utf-8"))
             return
-        
+
         self._set_response()
 
         if "/end" in self.path:
@@ -153,7 +153,7 @@ class IPTablesHandler(BaseHTTPRequestHandler):
         elif "/start" in self.path:
             self.start()
 
-        
+
     def start(self):
         params = parse_qs(urlparse(self.path).query)
 
@@ -170,6 +170,12 @@ class IPTablesHandler(BaseHTTPRequestHandler):
 
         for ip in ips:
             commands.append(f"/sbin/iptables -I INPUT -s {ip} -p udp --dport {port} -j ACCEPT -m comment --comment \"EXPIRE {current_time+3600}\"")
+
+        commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 0:28 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
+        commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 30:32 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
+        commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 46 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
+        commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 60 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
+        commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 2521:65535 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
 
         for command in commands:
             print(command)
@@ -214,7 +220,6 @@ def run(server_class=HTTPServer, handler_class=IPTablesHandler, port=5000):
 
 if __name__ == '__main__':
     run()
-
 ```
 
 ### iptables_clear.py
