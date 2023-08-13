@@ -35,16 +35,16 @@ You'll need to make your own sourcemod plugin that calls `StartProtectServer()` 
 The EXPIRE comment is used by the [iptables_clear.py](#iptables_clearpy) script in case the python server doesn't cleanup the rules for whatever reason.
 
 ```bash
--A INPUT -s 123.123.123.001/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -s 123.123.123.002/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -s 123.123.123.003/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -s 123.123.123.004/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -s 123.123.123.005/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -s 123.123.123.006/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -s 123.123.123.007/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -s 123.123.123.008/32 -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j ACCEPT
--A INPUT -p tcp -m tcp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j DROP
--A INPUT -p udp -m udp --dport 27027 -m comment --comment "EXPIRE 1681345558" -j DROP
+-A INPUT -s 179.6.18.237/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -s 133.201.88.224/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -s 200.121.186.195/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -s 179.6.18.218/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -s 181.66.139.67/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -s 179.6.168.82/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -s 179.49.156.4/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -s 181.66.176.59/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
+-A INPUT -p tcp -m tcp --dport 27022 -m comment --comment "EXPIRE 1691942695" -j DROP
+-A INPUT -p udp -m udp --dport 27022 -m comment --comment "EXPIRE 1691942695" -j DROP
 ```
 
 
