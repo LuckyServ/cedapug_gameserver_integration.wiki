@@ -169,7 +169,7 @@ class IPTablesHandler(BaseHTTPRequestHandler):
         commands.append(f"/sbin/iptables -I INPUT -p tcp --dport {port} -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
 
         for ip in ips:
-            commands.append(f"/sbin/iptables -I INPUT -s {ip} -p udp --dport {port} -j ACCEPT -m limit --limit 400/sec --limit-burst 1 -m comment --comment \"EXPIRE {current_time+3600}\"")
+            commands.append(f"/sbin/iptables -I INPUT -s {ip} -p udp --dport {port} -j ACCEPT -m limit --limit 200/sec --limit-burst 1 -m comment --comment \"EXPIRE {current_time+3600}\"")
 
         commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 0:28 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
         commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 30:32 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
