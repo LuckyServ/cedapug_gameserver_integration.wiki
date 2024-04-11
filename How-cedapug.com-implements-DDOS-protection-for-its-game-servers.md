@@ -12,7 +12,7 @@ Hosting provider aside, one of the best ways to protect your game servers on you
 ### Disclaimer
 To be clear, this is an extreme measure. This method will prevent any random player from joining to spectate or other services from properly listing your server and its information through [Server queries](https://developer.valvesoftware.com/wiki/Server_queries).
 
-Also, the provided scripts are crude but good enough. Python's not really my thing.
+Also, the provided scripts are crude but good enough. Python's not really my thing. Also, I'd highly suggest blocking port 5000 or whatever port your python server is running on.
 
 ### Requirements
 * Linux host with root priviledges
