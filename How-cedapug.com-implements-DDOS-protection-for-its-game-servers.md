@@ -159,48 +159,6 @@ class IPTablesHandler(BaseHTTPRequestHandler):
             self.end()
         elif "/start" in self.path:
             self.start()
-        elif "/demos" in self.path:
-            self.demos()
-
-    def demos(self):
-        self.demos_clear()
-
-        params = parse_qs(urlparse(self.path).query)
-
-        if ("gameid" not in params or "map" not in params):
-            return
-
-        self.demos_upload(params["gameid"][0], params["map"][0])
-
-    def demos_clear(self):
-        with os.scandir("/home/steam/l4d2/sourcetv") as files:
-            for file in files:
-                age = time.time() - file.stat().st_mtime
-                if (age > 7200):
-                    os.remove(file.path)
-
-
-    def demos_upload(self, gameId, map):
-        fileName = f"{gameId}_{map}.dem"
-        filePath = f"/home/steam/l4d2/sourcetv/{fileName}"
-
-        try:
-            with open(filePath, "rb") as demoFile:
-                encodedBody = base64.b64encode(demoFile.read())
-                postData = {
-                    "name": fileName,
-                    "body": encodedBody.decode("ascii"),
-                    "key": "1A87B4FC-A591-4F5A-A2E7-A7232E582CA0"
-                }
-                response = requests.post("https://cedapug.com/cedapug/php/api/demo.php", json=postData)
-                if (response.status_code != 200):
-                    print(f"bad response code: {response.status_code}")
-                    print(response.text)
-                    return
-
-            os.remove(filePath)
-        except IOError:
-            print(f"File error: {filePath}")
 
     def start(self):
         params = parse_qs(urlparse(self.path).query)
