@@ -35,16 +35,21 @@ You'll need to make your own sourcemod plugin that calls `StartProtectServer()` 
 The EXPIRE comment is used by the [iptables_clear.py](#iptables_clearpy) script in case the python server doesn't cleanup the rules for whatever reason.
 
 ```bash
--A INPUT -s 179.6.18.237/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -s 133.201.88.224/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -s 200.121.186.195/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -s 179.6.18.218/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -s 181.66.139.67/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -s 179.6.168.82/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -s 179.49.156.4/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -s 181.66.176.59/32 -p udp -m udp --dport 27022 -m limit --limit 200/sec --limit-burst 1 -m comment --comment "EXPIRE 1691942695" -j ACCEPT
--A INPUT -p tcp -m tcp --dport 27022 -m comment --comment "EXPIRE 1691942695" -j DROP
--A INPUT -p udp -m udp --dport 27022 -m comment --comment "EXPIRE 1691942695" -j DROP
+-A INPUT -p udp -m udp --dport 27026 -m length --length 2521:65535 -m comment --comment "EXPIRE 1712812277" -j DROP
+-A INPUT -p udp -m udp --dport 27026 -m length --length 60 -m comment --comment "EXPIRE 1712812277" -j DROP
+-A INPUT -p udp -m udp --dport 27026 -m length --length 46 -m comment --comment "EXPIRE 1712812277" -j DROP
+-A INPUT -p udp -m udp --dport 27026 -m length --length 30:32 -m comment --comment "EXPIRE 1712812277" -j DROP
+-A INPUT -p udp -m udp --dport 27026 -m length --length 0:28 -m comment --comment "EXPIRE 1712812277" -j DROP
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -s xxx.xxx.xxx.xxx/32 -p udp -m udp --dport 27026 -m limit --limit 200/sec --limit-burst 10 -m comment --comment "EXPIRE 1712812277" -j ACCEPT
+-A INPUT -p tcp -m tcp --dport 27026 -m comment --comment "EXPIRE 1712812277" -j DROP
+-A INPUT -p udp -m udp --dport 27026 -m comment --comment "EXPIRE 1712812277" -j DROP
 ```
 
 
@@ -133,6 +138,8 @@ import time
 import os
 import subprocess
 import re
+import requests
+import base64
 
 class IPTablesHandler(BaseHTTPRequestHandler):
     def _set_response(self):
@@ -152,7 +159,48 @@ class IPTablesHandler(BaseHTTPRequestHandler):
             self.end()
         elif "/start" in self.path:
             self.start()
+        elif "/demos" in self.path:
+            self.demos()
 
+    def demos(self):
+        self.demos_clear()
+
+        params = parse_qs(urlparse(self.path).query)
+
+        if ("gameid" not in params or "map" not in params):
+            return
+
+        self.demos_upload(params["gameid"][0], params["map"][0])
+
+    def demos_clear(self):
+        with os.scandir("/home/steam/l4d2/sourcetv") as files:
+            for file in files:
+                age = time.time() - file.stat().st_mtime
+                if (age > 7200):
+                    os.remove(file.path)
+
+
+    def demos_upload(self, gameId, map):
+        fileName = f"{gameId}_{map}.dem"
+        filePath = f"/home/steam/l4d2/sourcetv/{fileName}"
+
+        try:
+            with open(filePath, "rb") as demoFile:
+                encodedBody = base64.b64encode(demoFile.read())
+                postData = {
+                    "name": fileName,
+                    "body": encodedBody.decode("ascii"),
+                    "key": "1A87B4FC-A591-4F5A-A2E7-A7232E582CA0"
+                }
+                response = requests.post("https://cedapug.com/cedapug/php/api/demo.php", json=postData)
+                if (response.status_code != 200):
+                    print(f"bad response code: {response.status_code}")
+                    print(response.text)
+                    return
+
+            os.remove(filePath)
+        except IOError:
+            print(f"File error: {filePath}")
 
     def start(self):
         params = parse_qs(urlparse(self.path).query)
@@ -169,7 +217,7 @@ class IPTablesHandler(BaseHTTPRequestHandler):
         commands.append(f"/sbin/iptables -I INPUT -p tcp --dport {port} -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
 
         for ip in ips:
-            commands.append(f"/sbin/iptables -I INPUT -s {ip} -p udp --dport {port} -j ACCEPT -m limit --limit 200/sec --limit-burst 1 -m comment --comment \"EXPIRE {current_time+3600}\"")
+            commands.append(f"/sbin/iptables -I INPUT -s {ip} -p udp --dport {port} -j ACCEPT -m limit --limit 200/sec --limit-burst 10 -m comment --comment \"EXPIRE {current_time+3600}\"")
 
         commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 0:28 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
         commands.append(f"/sbin/iptables -I INPUT -p udp --dport {port} -m length --length 30:32 -j DROP -m comment --comment \"EXPIRE {current_time+3600}\"")
